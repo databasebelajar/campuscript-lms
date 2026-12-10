@@ -2,7 +2,7 @@
    - Aplikasi (HTML/CSS/JS/ikon) diambil dari jaringan dulu, cache dipakai bila offline.
    - Permintaan ke Google Apps Script TIDAK pernah di-cache (data selalu segar).
    Ganti CACHE_VERSI setiap rilis agar pengguna mendapat versi baru. */
-const CACHE_VERSI = 'lms-mahaputra-v1.6';
+const CACHE_VERSI = 'lms-mahaputra-v1.6-r1';
 const ASET = ['./', './index.html', './css/style.css', './js/config.js', './js/app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
