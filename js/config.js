@@ -6,5 +6,5 @@
 // URL ini bersifat publik; rahasia (PEPPER, SESSION_SECRET, ID spreadsheet)
 // tidak pernah ditaruh di berkas ini.
 window.CS_CONFIG = {
-  GAS_URL: 'https://script.google.com/macros/s/AKfycbwbaO37tFoNziI9IYzgVofi_gw3RX7LI4Hm3QO3zmORGw6WaLqOj1nMjr-bfa8e7w0oEA/exec'
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbxWZ9fneLAFWmWb6Ge9bagPCghqN-4loca3yXCsBaMKqZzlBIaAm6Ic1VaXpjpNHwj7NQ/exec'
 };
