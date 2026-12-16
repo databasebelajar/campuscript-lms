@@ -21,6 +21,9 @@ const n2 = x => x == null || isNaN(x) ? '–' : (Math.round(x * 100) / 100).toFi
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const uniq = a => Array.from(new Set(a));
 
+const EKS_BERKAS = ['pdf','zip','rar','7z','tar','gz','docx','doc','odt','rtf','txt','md','pptx','ppt','odp','xlsx','xls','ods','csv','json','png','jpg','jpeg','gif','webp','ipynb','c','h','cpp','hpp','cs','java','py','js','ts','html','css','php','go','rb','sql','r','kt','swift','dart','sh'];   // harus sama dengan EKSTENSI_OK di backend
+const cekEkstensi = f => EKS_BERKAS.indexOf((f.name.split('.').pop() || '').toLowerCase()) >= 0 && f.name.indexOf('.') > 0;
+
 /* ---------- Waktu (WIB) ---------- */
 const TZ = 'Asia/Jakarta';
 const fmt = (ms, o) => { try { return new Date(Number(ms)).toLocaleString('id-ID', Object.assign({ timeZone: TZ }, o)); } catch (e) { return ''; } };
@@ -603,6 +606,7 @@ V['m.tugas'] = () => {
 ACT['tugas.export'] = () => { const rows = [['Kode MK', 'Mata Kuliah', 'Tugas', 'Jenis', 'Tenggat', 'Status', 'Nilai']].concat(myTugas().map(t => { const p = pengOf(t.id); return [t.kode_mk, mkNama(t.kode_mk), t.judul, JN[t.jenis], tglJam(t.deadline), (STT[tugasStatus(t)] || [''])[0], p && p.nilai != null ? p.nilai : '']; })); unduhXlsx('Rekap_Tugas_' + S.me.nim_nip, [{ nama: 'Tugas', rows }]); };
 
 V['m.tugasDetail'] = (pr) => {
+  if (Date.now() - S.lastSync > 15000) refreshData(true);   // tenggat & berkas selalu dari server terbaru
   const t = tugasOf(pr.id); if (!t) return `<div class="card">${empty('journal-x', 'Tugas tidak ditemukan.', btn('Kembali', 'go', { d: { v: 'm.tugas' } }))}</div>`;
   const p = pengOf(t.id), x = sisa(t.deadline), mk = mkOf(t.kode_mk), lock = p && p.status === 'Dinilai', closed = t.status === 'Ditutup', rub = t.rubrik || [], versiSisa = t.maks_revisi - (p ? p.versi : 0);
   return `<div class="sm mb"><button class="btn btn-g btn-sm" data-act="go" data-v="m.tugas">${icon('arrow-left')}Kembali ke Daftar Tugas</button> <span class="mut">/ ${E(t.kode_mk)} / ${E(t.judul)}</span></div>
@@ -619,6 +623,7 @@ V['m.tugasDetail'] = (pr) => {
 ACT['peng.preview'] = el => pratinjau('peng', el.dataset.id, el.dataset.nama);
 ACT['tugas.submit'] = async el => {
   const id = S.params.id, f = S.files.tugas; if (!f) { toast('Pilih berkas terlebih dahulu.', 'warn'); return; }
+  if (!cekEkstensi(f)) { toast('Format "' + f.name + '" tidak didukung. Gunakan PDF, DOCX, PPTX, XLSX, ZIP, RAR, atau berkas kode (PY, JAVA, CPP, JS, dll).', 'warn'); return; }
   el.disabled = true; el.innerHTML = '<span class="spin"></span> Mengunggah…'; S.uploading = true;
   try {
     const bd = await bacaFile(f, p => { const i = $('#up_tugas i'); if (i) i.style.width = Math.round(p * 70) + '%'; }); const i = $('#up_tugas i'); if (i) i.style.width = '85%';
